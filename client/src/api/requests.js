@@ -50,11 +50,6 @@ export async function getPayment(requestId) {
   return data
 }
 
-export async function getNextPaymentId() {
-  const { data } = await api.get('/payments/next-id')
-  return data
-}
-
 export async function getHistory(requestId) {
   const { data } = await api.get(`/requests/${requestId}/history`)
   return data
@@ -65,11 +60,22 @@ export async function getFiles(requestId) {
   return data
 }
 
-export async function uploadFile(requestId, file) {
+export async function uploadFile(requestId, file, loaiGiayTo) {
   const form = new FormData()
+  form.append('loai_giay_to', loaiGiayTo)
   form.append('file', file)
   const { data } = await api.post(`/requests/${requestId}/files`, form, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
+  return data
+}
+
+export async function downloadFile(fileId) {
+  const { data } = await api.get(`/files/download/${fileId}`, { responseType: 'blob' })
+  return data
+}
+
+export async function deleteFile(fileId) {
+  const { data } = await api.delete(`/files/download/${fileId}`)
   return data
 }

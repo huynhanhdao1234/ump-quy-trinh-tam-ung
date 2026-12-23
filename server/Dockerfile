@@ -7,8 +7,6 @@ RUN npm ci --production
 
 COPY . .
 
-RUN mkdir -p uploads
-
 EXPOSE 3000
 
 CMD ["node", "app.js"]

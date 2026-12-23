@@ -84,9 +84,9 @@ flowchart TD
 | Mục | Nội dung |
 |-----|----------|
 | **Người thực hiện** | Thủ quỹ (chi tiền) + Kế toán (ghi sổ) |
-| **Thao tác** | Thủ quỹ lập phiếu chi C41-BB, chi tiền mặt. Kế toán ghi sổ kế toán |
+| **Thao tác** | Phiếu chi C41-BB lập và in ở phần mềm kế toán. Thủ quỹ chi tiền mặt, nhập số phiếu và ngày chi vào app. Kế toán ghi sổ kế toán |
 | **SLA** | Tối đa **3 ngày** làm việc |
-| **Đầu ra** | Hồ sơ ở trạng thái **Đã chi**, phiếu chi C41-BB được tạo |
+| **Đầu ra** | Hồ sơ ở trạng thái **Đã chi**, số phiếu chi C41-BB được ghi nhận |
 
 ### Bước 6: Hoàn tất
 
@@ -104,7 +104,7 @@ flowchart TD
 | **Người đề nghị** | Lập hồ sơ đề nghị tạm ứng, bổ sung khi được yêu cầu | Nháp, Cần bổ sung |
 | **Chuyên viên VPCĐ** | Tiếp nhận hồ sơ, kiểm tra đầy đủ, lưu trữ | Chờ tiếp nhận, Đã chi |
 | **Kế toán CĐ** | Kiểm tra hợp lệ, ghi sổ, xác nhận chi | Chờ kiểm tra, Đã duyệt, Đã chi |
-| **Thủ quỹ CĐ** | Chi tiền, lập phiếu chi | Đã duyệt |
+| **Thủ quỹ CĐ** | Chi tiền, ghi số phiếu chi | Đã duyệt |
 | **Chủ tịch CĐCS** | Phê duyệt, từ chối, yêu cầu bổ sung | Chờ duyệt |
 
 ## 6. Biểu mẫu

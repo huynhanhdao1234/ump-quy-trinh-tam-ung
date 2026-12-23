@@ -11,6 +11,7 @@ import MoneyInput from '@/components/MoneyInput.vue'
 import AiSummaryCard from '@/components/AiSummaryCard.vue'
 import AiCheckCard from '@/components/AiCheckCard.vue'
 import AiCommentSuggest from '@/components/AiCommentSuggest.vue'
+import FileAttachments from '@/components/FileAttachments.vue'
 import WorkflowProgress from '@/components/WorkflowProgress.vue'
 
 const route = useRoute()
@@ -22,10 +23,13 @@ const estimates = ref([])
 const signList = ref([])
 const history = ref([])
 const payment = ref(null)
-const files = ref([])
+const fileCount = ref(0)
 const loading = ref(true)
 const actionNote = ref('')
 const approveAmount = ref(0)
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
+const voucherNo = ref('')
+const voucherDate = ref(today)
 const actionLoading = ref(false)
 const snackbar = ref({ show: false, text: '', color: 'success' })
 
@@ -50,7 +54,7 @@ async function loadData() {
     history.value = hist
     payment.value = pay
     signList.value = sl
-    files.value = fl
+    fileCount.value = fl.length
     if (req.so_tien_de_nghi) approveAmount.value = Number(req.so_tien_de_nghi)
   } finally {
     loading.value = false
@@ -64,7 +68,8 @@ async function doAction(hanhDong, successMsg) {
   try {
     const amt = hanhDong === 'phe_duyet' ? approveAmount.value : null
     const note = actionNote.value || null
-    await transition(request.value.ma_ho_so || request.value.id, hanhDong, note, amt)
+    await transition(request.value.ma_ho_so || request.value.id, hanhDong, note, amt,
+      hanhDong === 'da_chi' ? { soPhieuChi: voucherNo.value, ngayChi: voucherDate.value } : null)
     snackbar.value = { show: true, text: successMsg, color: 'success' }
     actionNote.value = ''
     await loadData()
@@ -119,7 +124,7 @@ function formatDate(dt) {
         <v-tab value="signlist">Ký nhận ({{ signList.length }})</v-tab>
         <v-tab value="history">Lịch sử</v-tab>
         <v-tab v-if="payment" value="payment">Phiếu chi</v-tab>
-        <v-tab value="files">Tệp đính kèm ({{ files.length }})</v-tab>
+        <v-tab value="files">Tệp đính kèm ({{ fileCount }})</v-tab>
       </v-tabs>
 
       <v-tabs-window v-model="tab">
@@ -226,6 +231,12 @@ function formatDate(dt) {
                     class="mb-3"
                   />
 
+                  <template v-if="auth.canPay(request)">
+                    <p class="text-body-2 text-medium-emphasis mb-2">Lập và in phiếu chi trên phần mềm kế toán, rồi nhập lại số phiếu và ngày chi.</p>
+                    <v-text-field v-model="voucherNo" label="Số phiếu chi *" maxlength="50" hide-details class="mb-3" />
+                    <v-text-field v-model="voucherDate" label="Ngày chi *" type="date" :max="today" hide-details class="mb-3" />
+                  </template>
+
                   <div class="d-flex flex-wrap ga-2">
                     <v-btn v-if="auth.canReceive(request)" color="primary" :loading="actionLoading" @click="doAction('tiep_nhan', 'Đã tiếp nhận hồ sơ')">
                       Tiếp nhận
@@ -236,7 +247,7 @@ function formatDate(dt) {
                     <v-btn v-if="auth.canApprove(request)" color="success" :loading="actionLoading" @click="doAction('phe_duyet', 'Đã phê duyệt')">
                       Phê duyệt
                     </v-btn>
-                    <v-btn v-if="auth.canPay(request)" color="teal" :loading="actionLoading" @click="doAction('da_chi', 'Đã chi tiền mặt và lập phiếu chi')">
+                    <v-btn v-if="auth.canPay(request)" color="teal" :loading="actionLoading" :disabled="!voucherNo.trim() || !voucherDate" @click="doAction('da_chi', 'Đã ghi nhận chi tiền mặt')">
                       Xác nhận chi tiền mặt
                     </v-btn>
                     <v-btn v-if="auth.canArchive(request)" color="blue-grey" :loading="actionLoading" @click="doAction('hoan_tat', 'Đã hoàn tất')">
@@ -357,7 +368,7 @@ function formatDate(dt) {
             <v-card-text>
               <v-table density="compact">
                 <tbody>
-                  <tr><td class="text-medium-emphasis" width="160">Mã phiếu chi</td><td class="font-weight-medium">{{ payment.ma_phieu_chi }}</td></tr>
+                  <tr><td class="text-medium-emphasis" width="160">Số phiếu chi</td><td class="font-weight-medium">{{ payment.ma_phieu_chi }}</td></tr>
                   <tr><td class="text-medium-emphasis">Ngày chi</td><td>{{ new Date(payment.ngay_chi).toLocaleDateString('vi-VN') }}</td></tr>
                   <tr><td class="text-medium-emphasis">Người nhận</td><td>{{ payment.nguoi_nhan }}</td></tr>
                   <tr><td class="text-medium-emphasis">Đơn vị</td><td>{{ payment.don_vi_nhan }}</td></tr>
@@ -376,12 +387,12 @@ function formatDate(dt) {
           <v-card>
             <v-card-title class="text-subtitle-1 font-weight-bold">Tệp đính kèm</v-card-title>
             <v-card-text>
-              <v-list v-if="files.length > 0">
-                <v-list-item v-for="f in files" :key="f.id" prepend-icon="mdi-file-outline">
-                  <v-list-item-title>{{ f.ten_file }}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-              <p v-else class="text-medium-emphasis text-center py-4">Không có tệp đính kèm</p>
+              <FileAttachments
+                :request-id="request.id"
+                :can-upload="auth.canAttach(request)"
+                :can-delete="auth.canAttach(request) && request.trang_thai !== 'hoan_tat'"
+                @count="fileCount = $event"
+              />
             </v-card-text>
           </v-card>
         </v-tabs-window-item>

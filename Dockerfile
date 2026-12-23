@@ -18,8 +18,8 @@ COPY db/init.sql ./init.sql
 COPY db/migrate-unit-names.sql ./migrate-unit-names.sql
 COPY db/migrate-positions.sql ./migrate-positions.sql
 COPY db/migrate-so-thanh-chu.sql ./migrate-so-thanh-chu.sql
-
-RUN mkdir -p uploads
+COPY db/migrate-file-dinh-kem.sql ./migrate-file-dinh-kem.sql
+COPY db/migrate-so-phieu-chi.sql ./migrate-so-phieu-chi.sql
 
 ENV NODE_ENV=production
 EXPOSE ${PORT:-3000}

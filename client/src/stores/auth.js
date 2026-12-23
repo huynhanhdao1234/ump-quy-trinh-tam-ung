@@ -40,6 +40,9 @@ export const useAuthStore = defineStore('auth', () => {
       (req.trang_thai === 'nhap' || req.trang_thai === 'can_bo_sung')
     )
   }
+  function canAttach(req) {
+    return canEdit(req) || ((isChuyenvien.value || isKetoan.value) && req.trang_thai !== 'nhap')
+  }
   function canRequestRevision(req) {
     return (
       (isKetoan.value && req.trang_thai === 'cho_kiem_tra') ||
@@ -116,7 +119,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     user, loading, isLoggedIn, vaiTro, roleLabel,
     isChutich, isKetoan, isChuyenvien, isThuquy, isNguoiDenghi,
-    canReceive, canCheck, canApprove, canPay, canArchive, canEdit,
+    canReceive, canCheck, canApprove, canPay, canArchive, canEdit, canAttach,
     canRequestRevision, canReject,
     getActionableStatuses, getMenuItems,
     login, logout, checkSession,

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, shallowRef, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import * as requestsApi from '@/api/requests'
@@ -8,6 +8,7 @@ import * as usersApi from '@/api/users'
 import * as workflowApi from '@/api/workflow'
 import { formatCurrency, formatCurrencyFull } from '@/utils/money'
 import { ESTIMATE_TYPES } from '@/utils/constants'
+import FileAttachments from '@/components/FileAttachments.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
 
 const route = useRoute()
@@ -98,6 +99,10 @@ function showMsg(msg, color = 'success') {
 }
 
 let existingId = null
+const pendingFiles = shallowRef([])
+const savedId = ref(null)
+const savedFileCount = ref(0)
+const fileCount = computed(() => savedFileCount.value + pendingFiles.value.length)
 
 onMounted(async () => {
   loading.value = true
@@ -111,6 +116,8 @@ onMounted(async () => {
       const req = await requestsApi.getRequestById(route.params.id)
       if (!req) { router.push('/requests'); return }
       existingId = req.id || req.ma_ho_so
+      savedId.value = req.id
+      savedFileCount.value = (await requestsApi.getFiles(req.id)).length
       if (req.nguoi_de_nghi) {
         const ndn = { id: req.nguoi_de_nghi.id, ho_ten: req.nguoi_de_nghi.ho_ten, don_vi_id: req.don_vi_id, ten_don_vi: req.don_vi?.ten_don_vi }
         nguoiDeNghiItems.value = [ndn]
@@ -154,13 +161,14 @@ async function saveRequest(submit = false) {
     }
 
     let reqId
-    if (isEdit.value && existingId) {
+    if (existingId) {
       await requestsApi.updateRequest(existingId, payload)
       reqId = existingId
     } else {
       const result = await requestsApi.createRequest(payload)
       reqId = result.ma_ho_so || result.id
       existingId = reqId
+      savedId.value = result.id
     }
 
     const estItems = estimates.value
@@ -172,6 +180,14 @@ async function saveRequest(submit = false) {
       .filter(s => s.ho_ten)
       .map((s, i) => ({ stt: i + 1, ...s }))
     if (slItems.length) await requestsApi.saveSignList(reqId, slItems)
+
+    // Bo tung file khoi hang cho khi tai xong, de bam lai khong tai trung
+    while (pendingFiles.value.length) {
+      const { file, type } = pendingFiles.value[0]
+      await requestsApi.uploadFile(reqId, file, type)
+      pendingFiles.value = pendingFiles.value.slice(1)
+      savedFileCount.value++
+    }
 
     if (submit) {
       await workflowApi.transition(reqId, 'nop_ho_so', 'Nộp hồ sơ mới')
@@ -200,7 +216,7 @@ async function saveRequest(submit = false) {
     </v-row>
 
     <v-card :loading="loading" class="form-card">
-      <v-stepper v-model="step" :items="['Thông tin chung', 'Dự trù kinh phí', 'Danh sách ký nhận', 'Xem lại & Nộp']" editable class="form-stepper">
+      <v-stepper v-model="step" :items="['Thông tin chung', 'Dự trù kinh phí', 'Danh sách ký nhận', 'Hồ sơ đính kèm', 'Xem lại & Nộp']" editable class="form-stepper">
         <!-- Step 1 -->
         <template v-slot:item.1>
           <v-card flat>
@@ -355,6 +371,16 @@ async function saveRequest(submit = false) {
         <template v-slot:item.4>
           <v-card flat>
             <v-card-text>
+              <p class="mb-4">Tải lên kế hoạch đã được Chủ tịch CĐBP hoặc Tổ trưởng CĐ ký duyệt, hợp đồng (nếu có) và các giấy tờ liên quan. Bản giấy gốc vẫn nộp về Văn phòng Công đoàn.</p>
+              <FileAttachments v-model:pending="pendingFiles" :request-id="savedId" can-upload can-delete deferred @count="savedFileCount = $event" />
+            </v-card-text>
+          </v-card>
+        </template>
+
+        <!-- Step 5 -->
+        <template v-slot:item.5>
+          <v-card flat>
+            <v-card-text>
               <h3 class="text-subtitle-1 font-weight-bold mb-3">Thông tin chung</h3>
               <v-table density="compact" class="mb-4">
                 <tbody>
@@ -395,6 +421,9 @@ async function saveRequest(submit = false) {
                 </tbody>
               </v-table>
               <div class="text-right font-weight-bold mb-6">Tổng ký nhận: {{ formatCurrencyFull(signListTotal) }}</div>
+
+              <v-alert v-if="fileCount === 0" type="warning" variant="tonal" density="compact" class="mb-4">Hồ sơ chưa có tệp đính kèm nào.</v-alert>
+              <div v-else class="mb-4">Tệp đính kèm: {{ fileCount }}</div>
 
               <v-divider class="mb-4" />
               <div class="d-flex justify-end ga-3">

@@ -13,8 +13,6 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/users.routes'));
 app.use('/api/units', require('./routes/units.routes'));
@@ -71,7 +69,7 @@ async function autoInitDb() {
 
 async function runMigrations() {
   const { pool } = require('./db');
-  const migrationFiles = ['migrate-unit-names.sql', 'migrate-positions.sql', 'migrate-so-thanh-chu.sql'];
+  const migrationFiles = ['migrate-unit-names.sql', 'migrate-positions.sql', 'migrate-so-thanh-chu.sql', 'migrate-file-dinh-kem.sql', 'migrate-so-phieu-chi.sql'];
   for (const file of migrationFiles) {
     try {
       const localPath = path.join(__dirname, file);

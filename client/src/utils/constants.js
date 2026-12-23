@@ -55,6 +55,15 @@ export const ESTIMATE_TYPES = [
   { value: 'HSTU-02', title: 'HSTU-02 — Dự trù kinh phí hoạt động phong trào/chuyên đề' },
 ]
 
+export const DOCUMENT_TYPES = [
+  { value: 'ke_hoach', title: 'Kế hoạch đã ký duyệt' },
+  { value: 'du_tru', title: 'Dự trù kinh phí đã ký' },
+  { value: 'ky_nhan', title: 'Danh sách ký nhận đã ký' },
+  { value: 'hop_dong', title: 'Hợp đồng' },
+  { value: 'ho_so_goc', title: 'Bản scan hồ sơ gốc' },
+  { value: 'khac', title: 'Giấy tờ khác' },
+]
+
 export const DEMO_ACCOUNTS = [
   { name: 'Trần Quốc Bảo', role: 'Chủ tịch CĐCS', email: 'bao.tq@ump.edu.vn', password: 'ct123456', color: 'red' },
   { name: 'Lê Thị Thanh Hà', role: 'Kế toán', email: 'ha.ltt@ump.edu.vn', password: 'kt123456', color: 'blue' },

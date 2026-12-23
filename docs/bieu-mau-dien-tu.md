@@ -131,7 +131,7 @@ Cấu trúc cột giống HSTU-01. Khác biệt ở phần tiêu đề: hiển t
 |------------|---------|
 | **Mã biểu mẫu gốc** | C41-BB |
 | **Tên chính thức** | Phiếu chi |
-| **Bước quy trình** | Bước 5 — Thủ quỹ lập phiếu chi sau khi hồ sơ được phê duyệt |
+| **Bước quy trình** | Bước 5 — Lập và in ở phần mềm kế toán sau khi hồ sơ được phê duyệt; app ghi lại số phiếu và ngày chi |
 | **Đường dẫn** | `/requests/:id` (Tab thao tác khi trạng thái "Đã duyệt") |
 
 **So sánh trường thông tin:**
@@ -139,7 +139,7 @@ Cấu trúc cột giống HSTU-01. Khác biệt ở phần tiêu đề: hiển t
 | Trường (biểu mẫu giấy) | Trường (hệ thống số) | Ghi chú |
 |------------------------|---------------------|---------|
 | Ngày...tháng...năm | `ngay_chi` | — |
-| Số | `ma_phieu_chi` | Tự sinh theo năm |
+| Số | `ma_phieu_chi` | Nhập theo phần mềm kế toán |
 | Quyển số | `quyen_so` | — |
 | Nợ / Có | *(không áp dụng)* | Tài khoản kế toán — xử lý ngoài hệ thống |
 | Họ và tên người nhận tiền | *(tự động)* | Lấy từ hồ sơ đề nghị |

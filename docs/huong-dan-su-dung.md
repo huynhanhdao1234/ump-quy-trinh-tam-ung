@@ -18,7 +18,7 @@
 | Chủ tịch CĐCS | `bao.tq@ump.edu.vn` | `ct123456` | Phê duyệt, quản trị hệ thống |
 | Kế toán CĐ | `ha.ltt@ump.edu.vn` | `kt123456` | Kiểm tra hợp lệ, báo cáo |
 | Chuyên viên VPCĐ | `tuan.vm@ump.edu.vn` | `cv123456` | Tiếp nhận hồ sơ |
-| Thủ quỹ CĐ | `ngan.dtk@ump.edu.vn` | `tq123456` | Chi tiền, lập phiếu chi |
+| Thủ quỹ CĐ | `ngan.dtk@ump.edu.vn` | `tq123456` | Chi tiền, ghi số phiếu chi |
 | Người đề nghị | `long.ph@ump.edu.vn` | `ky123456` | Tạo và theo dõi hồ sơ |
 
 > Các tài khoản người đề nghị khác sử dụng mật khẩu chung: `123456`
@@ -42,7 +42,7 @@ Sau khi đăng nhập, giao diện gồm:
 #### Tạo hồ sơ mới
 
 1. Từ menu, chọn **Tạo hồ sơ mới**.
-2. Hệ thống hiển thị biểu mẫu 4 bước:
+2. Hệ thống hiển thị biểu mẫu 5 bước:
 
    **Bước 1 — Thông tin cơ bản:**
    - Lý do tạm ứng (bắt buộc)
@@ -59,7 +59,11 @@ Sau khi đăng nhập, giao diện gồm:
    - Thêm người ký nhận: họ tên, số tiền, số ngày
    - Dùng cho trường hợp nhiều người nhận tiền
 
-   **Bước 4 — Xem lại và nộp:**
+   **Bước 4 — Hồ sơ đính kèm:**
+   - Chọn loại giấy tờ rồi nhấn **Chọn file** (PDF, ảnh, Word, Excel; tối đa 10 MB mỗi file)
+   - Bản giấy gốc vẫn nộp về Văn phòng Công đoàn
+
+   **Bước 5 — Xem lại và nộp:**
    - Kiểm tra lại toàn bộ thông tin
    - Nhấn **Lưu nháp** để lưu tạm hoặc **Nộp hồ sơ** để gửi
 
@@ -99,7 +103,7 @@ Sau khi đăng nhập, giao diện gồm:
 
 #### Xác nhận chi
 
-- Khi hồ sơ **Đã duyệt**, kế toán nhấn **Xác nhận chi tiền mặt** để ghi nhận chi tiền.
+- Khi hồ sơ **Đã duyệt**, kế toán nhập số phiếu chi, ngày chi theo phần mềm kế toán rồi nhấn **Xác nhận chi tiền mặt**.
 
 #### Xem báo cáo
 
@@ -112,8 +116,9 @@ Sau khi đăng nhập, giao diện gồm:
 
 1. Vào **Hồ sơ tạm ứng**, lọc trạng thái **Đã duyệt**.
 2. Xem chi tiết hồ sơ → kiểm tra số tiền duyệt.
-3. Nhấn **Xác nhận chi tiền mặt** → hệ thống tạo phiếu chi C41-BB tự động.
-4. Có thể in phiếu chi từ tab **Phiếu chi** trong chi tiết hồ sơ.
+3. Lập và in phiếu chi C41-BB trên phần mềm kế toán của Tổng Liên đoàn.
+4. Nhập **Số phiếu chi** và **Ngày chi** vào app, nhấn **Xác nhận chi tiền mặt**.
+5. Xem lại thông tin ở tab **Phiếu chi** trong chi tiết hồ sơ.
 
 ### 3.5. Chủ tịch CĐCS
 

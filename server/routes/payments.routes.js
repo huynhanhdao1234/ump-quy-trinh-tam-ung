@@ -4,15 +4,6 @@ const { authenticate } = require('../middleware/auth');
 
 router.use(authenticate);
 
-router.get('/next-id', async (req, res, next) => {
-  try {
-    const { rows } = await db.query("SELECT get_next_code('PC') AS code");
-    res.json({ code: rows[0].code });
-  } catch (err) {
-    next(err);
-  }
-});
-
 router.get('/:id/payment', async (req, res, next) => {
   try {
     const resolved = await db.resolveRequestId(req.params.id);

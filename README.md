@@ -83,7 +83,7 @@ Hệ thống đã số hóa **5 biểu mẫu giấy chính thức** theo quy tr�
 **Cải tiến so với biểu mẫu giấy:**
 - Tự động tính thành tiền, tổng cộng, số tiền bằng chữ
 - Tự động điền tên người đề nghị, đơn vị, nội dung chi từ hồ sơ
-- Mã phiếu chi tự sinh theo năm, chỉ chi tiền mặt
+- Phiếu chi lập và in ở phần mềm kế toán, app ghi lại số phiếu và ngày chi; chỉ chi tiền mặt
 - Thêm/xóa dòng linh hoạt trong bảng dự trù và danh sách ký nhận
 
 > Chi tiết so sánh từng trường: [`docs/bieu-mau-dien-tu.md`](docs/bieu-mau-dien-tu.md)
@@ -198,7 +198,7 @@ Hệ thống sử dụng **PostgreSQL triggers** để tự động hóa ở t�
 |---------|---------|-------------------|
 | `trigger_tao_thong_bao` | Hồ sơ chuyển trạng thái | Tạo thông báo cho người xử lý tiếp theo |
 | `trigger_ghi_lich_su` | Hồ sơ thay đổi | Ghi lịch sử xử lý (ai, khi nào, thao tác gì) |
-| `trigger_cap_nhat_counter` | Tạo hồ sơ/phiếu chi mới | Tự sinh mã hồ sơ (TU-2026-0001) và mã phiếu chi (PC-2026-0001) |
+| `trigger_cap_nhat_counter` | Tạo hồ sơ mới | Tự sinh mã hồ sơ (TU-2026-0001) |
 
 ### 5.3. Cấu hình SLA
 

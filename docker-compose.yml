@@ -33,12 +33,9 @@ services:
       JWT_SECRET: ump-tam-ung-jwt-secret-change-in-production
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       PORT: 3000
-    volumes:
-      - uploads_data:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
 
 volumes:
   postgres_data:
-  uploads_data:

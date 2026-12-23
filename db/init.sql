@@ -151,7 +151,7 @@ COMMENT ON TABLE ky_nhan_item IS 'Danh sach nguoi ky nhan tien tam ung';
 -- ----------------------------------------------------------------------------
 CREATE TABLE phieu_chi (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  ma_phieu_chi TEXT UNIQUE NOT NULL,
+  ma_phieu_chi TEXT NOT NULL,
   ho_so_id UUID NOT NULL REFERENCES ho_so_tam_ung(id),
   quyen_so TEXT DEFAULT '01',
   ngay_chi DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -210,7 +210,9 @@ CREATE TABLE file_dinh_kem (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   ho_so_id UUID NOT NULL REFERENCES ho_so_tam_ung(id) ON DELETE CASCADE,
   ten_file TEXT NOT NULL,
-  duong_dan TEXT NOT NULL,
+  duong_dan TEXT,
+  noi_dung BYTEA,
+  loai_giay_to TEXT NOT NULL DEFAULT 'khac',
   loai_file TEXT,
   kich_thuoc BIGINT,
   nguoi_tai_len_id UUID REFERENCES profiles(id),
@@ -256,6 +258,7 @@ CREATE INDEX idx_ho_so_don_vi ON ho_so_tam_ung(don_vi_id);
 CREATE INDEX idx_du_tru_ho_so ON du_tru_item(ho_so_id);
 CREATE INDEX idx_ky_nhan_ho_so ON ky_nhan_item(ho_so_id);
 CREATE INDEX idx_phieu_chi_ho_so ON phieu_chi(ho_so_id);
+CREATE UNIQUE INDEX uq_phieu_chi_so_nam ON phieu_chi (ma_phieu_chi, (EXTRACT(YEAR FROM ngay_chi)));
 CREATE INDEX idx_lich_su_ho_so ON lich_su_phe_duyet(ho_so_id);
 CREATE INDEX idx_thong_bao_gui_den ON thong_bao(gui_den_id);
 CREATE INDEX idx_thong_bao_chua_doc ON thong_bao(gui_den_id) WHERE da_doc = false;

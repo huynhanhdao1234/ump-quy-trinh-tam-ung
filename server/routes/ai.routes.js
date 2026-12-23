@@ -68,7 +68,7 @@ Quy trình tạm ứng gồm 6 bước:
 2. Tiếp nhận — Chuyên viên VPCĐ kiểm tra hình thức, tiếp nhận hồ sơ (SLA: 1 ngày làm việc)
 3. Kiểm tra — Kế toán CĐ kiểm tra chứng từ, tính hợp lệ (SLA: 3 ngày làm việc)
 4. Phê duyệt — Chủ tịch CĐCS xét duyệt, quyết định số tiền duyệt (SLA: 1 ngày làm việc)
-5. Chi tiền — Thủ quỹ lập phiếu chi C41-BB, chỉ chi tiền mặt (SLA: 3 ngày làm việc)
+5. Chi tiền — Thủ quỹ chi tiền mặt; phiếu chi C41-BB lập và in ở phần mềm kế toán, trên app nhập lại số phiếu và ngày chi (SLA: 3 ngày làm việc)
 6. Hoàn tất — Kế toán + Chuyên viên lưu hồ sơ, kết thúc quy trình (SLA: 3 ngày làm việc)
 
 5 vai trò: Người đề nghị (nguoi_de_nghi), Chuyên viên VPCĐ (chuyen_vien), Kế toán CĐ (ke_toan), Thủ quỹ (thu_quy), Chủ tịch CĐCS (chu_tich).
