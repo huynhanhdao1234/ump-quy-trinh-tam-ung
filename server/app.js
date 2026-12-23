@@ -71,7 +71,7 @@ async function autoInitDb() {
 
 async function runMigrations() {
   const { pool } = require('./db');
-  const migrationFiles = ['migrate-unit-names.sql', 'migrate-positions.sql'];
+  const migrationFiles = ['migrate-unit-names.sql', 'migrate-positions.sql', 'migrate-so-thanh-chu.sql'];
   for (const file of migrationFiles) {
     try {
       const localPath = path.join(__dirname, file);

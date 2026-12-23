@@ -349,7 +349,7 @@ BEGIN
     IF v_temp > 0 OR (v_count = 0) THEN
       IF v_tram > 0 THEN
         v_nhom_str := v_chu_so[v_tram + 1] || ' trăm';
-      ELSIF v_count > 0 AND (v_chuc > 0 OR v_donvi > 0) THEN
+      ELSIF v_so >= 1000 AND (v_chuc > 0 OR v_donvi > 0) THEN
         v_nhom_str := 'không trăm';
       END IF;
 
@@ -357,7 +357,7 @@ BEGIN
         v_nhom_str := v_nhom_str || ' ' || v_chu_so[v_chuc + 1] || ' mươi';
       ELSIF v_chuc = 1 THEN
         v_nhom_str := v_nhom_str || ' mười';
-      ELSIF v_chuc = 0 AND v_tram > 0 AND v_donvi > 0 THEN
+      ELSIF v_chuc = 0 AND v_donvi > 0 AND (v_tram > 0 OR v_so >= 1000) THEN
         v_nhom_str := v_nhom_str || ' lẻ';
       END IF;
 
@@ -1117,10 +1117,10 @@ BEGIN
     (v_hs10, 2, 'Tiếp nhận',     v_chuyenvien, 'CN. Võ Minh Tuấn',             'Tiếp nhận hồ sơ',                     NOW() - INTERVAL '34 days'),
     (v_hs10, 3, 'Hợp lệ',        v_ketoan,     'ThS. Lê Thị Thanh Hà',        'Kiểm tra xong, hợp lệ',              NOW() - INTERVAL '32 days'),
     (v_hs10, 4, 'Phê duyệt',     v_chutich,    'PGS.TS. Trần Quốc Bảo',    'Duyệt 17.000.000đ',                   NOW() - INTERVAL '30 days'),
-    (v_hs10, 5, 'Đã chi',        v_thuquy,     'CN. Đặng Thị Kim Ngân',         'Chuyển khoản',                         NOW() - INTERVAL '27 days');
+    (v_hs10, 5, 'Đã chi',        v_thuquy,     'CN. Đặng Thị Kim Ngân',         'Chi tiền mặt',                         NOW() - INTERVAL '27 days');
 
   INSERT INTO phieu_chi (ma_phieu_chi, ho_so_id, quyen_so, ngay_chi, nguoi_nhan, don_vi_nhan, noi_dung, so_tien, bang_chu, hinh_thuc, ngan_hang, so_tai_khoan, ten_tai_khoan, nguoi_tao_id)
-  VALUES ('PC-2026-0003', v_hs10, '01', (NOW() - INTERVAL '27 days')::DATE, 'ThS. Vương Thế Hùng', 'CĐBP Ký túc xá', 'Tổ chức Hội nghị tổng kết hoạt động CĐ', 17000000, 'Mười bảy triệu đồng', 'chuyen_khoan', 'Vietcombank', '0123456789', 'Vương Thế Hùng', v_thuquy);
+  VALUES ('PC-2026-0003', v_hs10, '01', (NOW() - INTERVAL '27 days')::DATE, 'ThS. Vương Thế Hùng', 'CĐBP Ký túc xá', 'Tổ chức Hội nghị tổng kết hoạt động CĐ', 17000000, 'Mười bảy triệu đồng', 'tien_mat', NULL, NULL, NULL, v_thuquy);
 
   -- =========================================================================
   -- HS 11: TU-2026-0011 | Phan Thi Tam | Tham quan hoc tap | 25M | da_duyet

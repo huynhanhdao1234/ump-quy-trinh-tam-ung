@@ -50,11 +50,6 @@ export async function getPayment(requestId) {
   return data
 }
 
-export async function createPayment(requestId, payload) {
-  const { data } = await api.post(`/requests/${requestId}/payment`, payload)
-  return data
-}
-
 export async function getNextPaymentId() {
   const { data } = await api.get('/payments/next-id')
   return data
@@ -62,11 +57,6 @@ export async function getNextPaymentId() {
 
 export async function getHistory(requestId) {
   const { data } = await api.get(`/requests/${requestId}/history`)
-  return data
-}
-
-export async function addHistory(requestId, entry) {
-  const { data } = await api.post(`/requests/${requestId}/history`, entry)
   return data
 }
 

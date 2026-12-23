@@ -17,6 +17,7 @@ COPY --from=client-build /app/client/dist ./client-dist
 COPY db/init.sql ./init.sql
 COPY db/migrate-unit-names.sql ./migrate-unit-names.sql
 COPY db/migrate-positions.sql ./migrate-positions.sql
+COPY db/migrate-so-thanh-chu.sql ./migrate-so-thanh-chu.sql
 
 RUN mkdir -p uploads
 

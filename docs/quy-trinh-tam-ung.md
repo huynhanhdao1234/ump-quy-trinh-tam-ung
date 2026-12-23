@@ -84,7 +84,7 @@ flowchart TD
 | Mục | Nội dung |
 |-----|----------|
 | **Người thực hiện** | Thủ quỹ (chi tiền) + Kế toán (ghi sổ) |
-| **Thao tác** | Thủ quỹ lập phiếu chi C41-BB, chi tiền (tiền mặt hoặc chuyển khoản). Kế toán ghi sổ kế toán |
+| **Thao tác** | Thủ quỹ lập phiếu chi C41-BB, chi tiền mặt. Kế toán ghi sổ kế toán |
 | **SLA** | Tối đa **3 ngày** làm việc |
 | **Đầu ra** | Hồ sơ ở trạng thái **Đã chi**, phiếu chi C41-BB được tạo |
 
@@ -112,7 +112,7 @@ flowchart TD
 | Mã biểu mẫu | Tên biểu mẫu | Mô tả |
 |-------------|---------------|-------|
 | **HSTU-01** | Bảng dự trù kinh phí | Chi tiết các hạng mục chi, đơn giá, số lượng, thành tiền |
-| **C41-BB** | Phiếu chi | Phiếu chi tiền mặt/chuyển khoản theo mẫu kế toán công đoàn |
+| **C41-BB** | Phiếu chi | Phiếu chi tiền mặt theo mẫu kế toán công đoàn |
 
 ## 7. Thỏa thuận mức dịch vụ (SLA)
 

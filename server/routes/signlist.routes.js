@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const db = require('../db');
 const { authenticate } = require('../middleware/auth');
+const { lockEditableRequest } = require('../middleware/editable');
 
 router.use(authenticate);
 
@@ -24,13 +25,13 @@ router.put('/:id/signlist', async (req, res, next) => {
   try {
     const resolved = await db.resolveRequestId(req.params.id);
     if (!resolved) {
-      client.release();
       return res.status(404).json({ error: 'Hồ sơ không tồn tại' });
     }
 
     const { items } = req.body;
 
     await client.query('BEGIN');
+    await lockEditableRequest(client, resolved.id, req.user);
     await client.query('DELETE FROM ky_nhan_item WHERE ho_so_id = $1', [resolved.id]);
 
     if (items && items.length > 0) {

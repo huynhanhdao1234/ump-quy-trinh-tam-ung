@@ -175,7 +175,7 @@ function formatDate(dt) {
                     </tbody>
                   </v-table>
 
-                  <v-alert v-if="request.ly_do_bo_sung" type="warning" variant="tonal" class="mt-4">
+                  <v-alert v-if="request.trang_thai === 'can_bo_sung' && request.ly_do_bo_sung" type="warning" variant="tonal" class="mt-4">
                     <strong>Yêu cầu bổ sung:</strong> {{ request.ly_do_bo_sung }}
                   </v-alert>
                   <v-alert v-if="request.ly_do_tu_choi" type="error" variant="tonal" class="mt-4">
@@ -236,8 +236,8 @@ function formatDate(dt) {
                     <v-btn v-if="auth.canApprove(request)" color="success" :loading="actionLoading" @click="doAction('phe_duyet', 'Đã phê duyệt')">
                       Phê duyệt
                     </v-btn>
-                    <v-btn v-if="auth.canPay(request)" color="teal" :loading="actionLoading" @click="doAction('da_chi', 'Đã chi tiền')">
-                      Xác nhận chi
+                    <v-btn v-if="auth.canPay(request)" color="teal" :loading="actionLoading" @click="doAction('da_chi', 'Đã chi tiền mặt và lập phiếu chi')">
+                      Xác nhận chi tiền mặt
                     </v-btn>
                     <v-btn v-if="auth.canArchive(request)" color="blue-grey" :loading="actionLoading" @click="doAction('hoan_tat', 'Đã hoàn tất')">
                       Hoàn tất
@@ -358,8 +358,9 @@ function formatDate(dt) {
               <v-table density="compact">
                 <tbody>
                   <tr><td class="text-medium-emphasis" width="160">Mã phiếu chi</td><td class="font-weight-medium">{{ payment.ma_phieu_chi }}</td></tr>
-                  <tr><td class="text-medium-emphasis">Ngày chi</td><td>{{ payment.ngay_chi }}</td></tr>
+                  <tr><td class="text-medium-emphasis">Ngày chi</td><td>{{ new Date(payment.ngay_chi).toLocaleDateString('vi-VN') }}</td></tr>
                   <tr><td class="text-medium-emphasis">Người nhận</td><td>{{ payment.nguoi_nhan }}</td></tr>
+                  <tr><td class="text-medium-emphasis">Đơn vị</td><td>{{ payment.don_vi_nhan }}</td></tr>
                   <tr><td class="text-medium-emphasis">Nội dung</td><td>{{ payment.noi_dung }}</td></tr>
                   <tr><td class="text-medium-emphasis">Số tiền</td><td class="font-weight-bold text-success">{{ formatCurrencyFull(payment.so_tien) }}</td></tr>
                   <tr><td class="text-medium-emphasis">Bằng chữ</td><td>{{ payment.bang_chu }}</td></tr>

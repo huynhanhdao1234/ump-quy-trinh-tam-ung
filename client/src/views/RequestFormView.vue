@@ -103,6 +103,10 @@ onMounted(async () => {
   loading.value = true
   try {
     units.value = await unitsApi.getUnits()
+    if (!isEdit.value && auth.user) {
+      nguoiDeNghiItems.value = [auth.user]
+      nguoiDeNghi.value = auth.user
+    }
     if (isEdit.value) {
       const req = await requestsApi.getRequestById(route.params.id)
       if (!req) { router.push('/requests'); return }
@@ -146,9 +150,7 @@ async function saveRequest(submit = false) {
   try {
     const payload = {
       ...form.value,
-      nguoi_de_nghi_id: nguoiDeNghi.value.id,
       so_tien_de_nghi: estimateTotal.value || signListTotal.value,
-      trang_thai: 'nhap',
     }
 
     let reqId
@@ -216,7 +218,7 @@ async function saveRequest(submit = false) {
                     prepend-inner-icon="mdi-account-outline"
                     return-object
                     no-filter
-                    clearable
+                    readonly
                     :rules="[v => !!v || 'Bắt buộc']"
                   >
                     <template #item="{ item, props: itemProps }">

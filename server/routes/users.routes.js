@@ -77,7 +77,7 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', requireRole('chu_tich'), async (req, res, next) => {
   try {
     const { ho_ten, vai_tro, don_vi_id, don_vi_ten, chuc_vu, email, active } = req.body;
     await db.query(
@@ -98,7 +98,7 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireRole('chu_tich'), async (req, res, next) => {
   try {
     await db.query('UPDATE profiles SET active = false WHERE id = $1', [req.params.id]);
     res.json({ success: true });

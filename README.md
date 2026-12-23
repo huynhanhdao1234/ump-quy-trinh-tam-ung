@@ -83,7 +83,7 @@ Hệ thống đã số hóa **5 biểu mẫu giấy chính thức** theo quy tr�
 **Cải tiến so với biểu mẫu giấy:**
 - Tự động tính thành tiền, tổng cộng, số tiền bằng chữ
 - Tự động điền tên người đề nghị, đơn vị, nội dung chi từ hồ sơ
-- Mã phiếu chi tự sinh theo năm, hỗ trợ chi tiền mặt + chuyển khoản
+- Mã phiếu chi tự sinh theo năm, chỉ chi tiền mặt
 - Thêm/xóa dòng linh hoạt trong bảng dự trù và danh sách ký nhận
 
 > Chi tiết so sánh từng trường: [`docs/bieu-mau-dien-tu.md`](docs/bieu-mau-dien-tu.md)

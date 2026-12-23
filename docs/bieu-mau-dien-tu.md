@@ -148,8 +148,7 @@ Cấu trúc cột giống HSTU-01. Khác biệt ở phần tiêu đề: hiển t
 | Số tiền | `so_tien` | — |
 | Số tiền bằng chữ | *(tự động)* | Hệ thống tự chuyển đổi |
 | Kèm theo | *(không áp dụng)* | — |
-| *(bổ sung)* | `hinh_thuc_chi` | Tiền mặt / Chuyển khoản |
-| *(bổ sung)* | Thông tin ngân hàng | Áp dụng khi chuyển khoản |
+| *(bổ sung)* | `hinh_thuc` | Luôn là Tiền mặt |
 
 **Phần ký duyệt (biểu mẫu giấy):**
 
@@ -235,7 +234,6 @@ Các biểu mẫu sau không có mẫu giấy trong quy trình chính thức, đ
 | 5 | Thông báo tự động | Tự động thông báo cho người liên quan khi hồ sơ chuyển trạng thái |
 | 6 | Hỗ trợ AI | Tóm tắt, kiểm tra bất thường, gợi ý nhận xét bằng AI |
 | 7 | Lưu trữ điện tử | Đáp ứng yêu cầu lưu trữ 10 năm theo quy trình |
-| 8 | Hỗ trợ chuyển khoản | Bổ sung hình thức chi chuyển khoản ngoài tiền mặt |
 
 ---
 

@@ -99,7 +99,7 @@ Sau khi đăng nhập, giao diện gồm:
 
 #### Xác nhận chi
 
-- Khi hồ sơ **Đã duyệt**, kế toán nhấn **Xác nhận chi** để ghi nhận chi tiền.
+- Khi hồ sơ **Đã duyệt**, kế toán nhấn **Xác nhận chi tiền mặt** để ghi nhận chi tiền.
 
 #### Xem báo cáo
 
@@ -112,7 +112,7 @@ Sau khi đăng nhập, giao diện gồm:
 
 1. Vào **Hồ sơ tạm ứng**, lọc trạng thái **Đã duyệt**.
 2. Xem chi tiết hồ sơ → kiểm tra số tiền duyệt.
-3. Nhấn **Xác nhận chi** → hệ thống tạo phiếu chi C41-BB tự động.
+3. Nhấn **Xác nhận chi tiền mặt** → hệ thống tạo phiếu chi C41-BB tự động.
 4. Có thể in phiếu chi từ tab **Phiếu chi** trong chi tiết hồ sơ.
 
 ### 3.5. Chủ tịch CĐCS

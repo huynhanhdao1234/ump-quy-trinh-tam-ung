@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const db = require('../db');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, requireRole } = require('../middleware/auth');
+const { lockEditableRequest } = require('../middleware/editable');
 
 const REQUEST_SELECT = `
   hs.*,
@@ -69,35 +70,25 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+// Trang thai va so tien duyet chi doi qua /workflow/transition, khong nhan tu client
+router.post('/', requireRole('nguoi_de_nghi'), async (req, res, next) => {
   try {
     const {
-      nguoi_de_nghi_id, don_vi_id, ly_do, so_tien_de_nghi,
-      so_tien_duyet, trang_thai, loai_du_tru, thang_nam,
-      ten_phong_trao, thoi_han_thanh_toan, ma_ho_so,
+      don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
+      thang_nam, ten_phong_trao, thoi_han_thanh_toan,
     } = req.body;
-
-    let code = ma_ho_so;
-    if (!code) {
-      const { rows: codeRows } = await db.query("SELECT get_next_code('TU') AS code");
-      code = codeRows[0].code;
-    }
 
     const { rows } = await db.query(
       `INSERT INTO ho_so_tam_ung (
          ma_ho_so, nguoi_de_nghi_id, don_vi_id, ly_do, so_tien_de_nghi,
-         so_tien_duyet, trang_thai, loai_du_tru, thang_nam,
-         ten_phong_trao, thoi_han_thanh_toan
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         trang_thai, loai_du_tru, thang_nam, ten_phong_trao, thoi_han_thanh_toan
+       ) VALUES (get_next_code('TU'),$1,$2,$3,$4,'nhap',$5,$6,$7,$8)
        RETURNING *`,
       [
-        code,
-        nguoi_de_nghi_id || req.user.id,
+        req.user.id,
         don_vi_id || null,
         ly_do || '',
         so_tien_de_nghi || 0,
-        so_tien_duyet || null,
-        trang_thai || 'nhap',
         loai_du_tru || 'HSTU-01',
         thang_nam || null,
         ten_phong_trao || null,
@@ -111,41 +102,41 @@ router.post('/', async (req, res, next) => {
 });
 
 router.put('/:id', async (req, res, next) => {
+  const client = await db.getClient();
   try {
     const resolved = await db.resolveRequestId(req.params.id);
     if (!resolved) return res.status(404).json({ error: 'Hồ sơ không tồn tại' });
 
     const {
-      don_vi_id, ly_do, so_tien_de_nghi, so_tien_duyet,
-      trang_thai, loai_du_tru, thang_nam, ten_phong_trao,
-      thoi_han_thanh_toan, ly_do_bo_sung, ly_do_tu_choi,
+      don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
+      thang_nam, ten_phong_trao, thoi_han_thanh_toan,
     } = req.body;
 
-    await db.query(
+    await client.query('BEGIN');
+    await lockEditableRequest(client, resolved.id, req.user);
+    await client.query(
       `UPDATE ho_so_tam_ung SET
          don_vi_id = COALESCE($1, don_vi_id),
          ly_do = COALESCE($2, ly_do),
          so_tien_de_nghi = COALESCE($3, so_tien_de_nghi),
-         so_tien_duyet = $4,
-         trang_thai = COALESCE($5, trang_thai),
-         loai_du_tru = COALESCE($6, loai_du_tru),
-         thang_nam = $7,
-         ten_phong_trao = $8,
-         thoi_han_thanh_toan = $9,
-         ly_do_bo_sung = $10,
-         ly_do_tu_choi = $11
-       WHERE id = $12`,
+         loai_du_tru = COALESCE($4, loai_du_tru),
+         thang_nam = $5,
+         ten_phong_trao = $6,
+         thoi_han_thanh_toan = $7
+       WHERE id = $8`,
       [
-        don_vi_id, ly_do, so_tien_de_nghi, so_tien_duyet || null,
-        trang_thai, loai_du_tru, thang_nam || null,
-        ten_phong_trao || null, thoi_han_thanh_toan || null,
-        ly_do_bo_sung || null, ly_do_tu_choi || null,
+        don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
+        thang_nam || null, ten_phong_trao || null, thoi_han_thanh_toan || null,
         resolved.id,
       ]
     );
+    await client.query('COMMIT');
     res.json({ success: true });
   } catch (err) {
+    await client.query('ROLLBACK');
     next(err);
+  } finally {
+    client.release();
   }
 });
 
