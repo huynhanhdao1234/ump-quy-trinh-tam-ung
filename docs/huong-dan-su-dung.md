@@ -48,12 +48,13 @@ Sau khi đăng nhập, giao diện gồm:
    - Lý do tạm ứng (bắt buộc)
    - Tháng/Năm
    - Tên phong trào (nếu có)
-   - Thời hạn thanh toán
+   - Thời hạn thanh toán: số ngày kể từ ngày tạm ứng (mặc định 30) hoặc một ngày cụ thể
 
    **Bước 2 — Bảng dự trù kinh phí:**
    - Thêm từng hạng mục: nội dung, đơn vị tính, đơn giá, số lượng
    - Hệ thống tự tính thành tiền = đơn giá × số lượng
    - Có thể thêm/xóa hạng mục
+   - Bắt buộc có dự trù; số tiền đề nghị tạm ứng bằng tổng dự trù
 
    **Bước 3 — Danh sách ký nhận:**
    - Thêm người ký nhận: họ tên, số tiền, số ngày
@@ -68,6 +69,14 @@ Sau khi đăng nhập, giao diện gồm:
    - Nhấn **Lưu nháp** để lưu tạm hoặc **Nộp hồ sơ** để gửi
 
 3. Sau khi nộp, hồ sơ chuyển sang trạng thái **Chờ tiếp nhận**.
+
+#### In biểu mẫu để ký
+
+1. Mở chi tiết hồ sơ, nhấn **In biểu mẫu**.
+2. Chọn mẫu cần in: C42-HD, HSTU-01 hoặc HSTU-02 (theo loại dự trù), HSTU-03.
+3. Nhấn **In**, ký tay và nộp bản giấy về Văn phòng Công đoàn.
+
+Phiếu chi C41-BB in từ phần mềm kế toán, không in từ app.
 
 #### Theo dõi hồ sơ
 

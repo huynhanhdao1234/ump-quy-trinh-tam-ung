@@ -36,7 +36,7 @@ function handleLogout() {
 
 <template>
   <v-app>
-    <template v-if="isLoginPage">
+    <template v-if="isLoginPage || route.meta.bare">
       <router-view />
     </template>
 

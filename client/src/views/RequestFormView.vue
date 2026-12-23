@@ -7,6 +7,7 @@ import * as unitsApi from '@/api/units'
 import * as usersApi from '@/api/users'
 import * as workflowApi from '@/api/workflow'
 import { formatCurrency, formatCurrencyFull } from '@/utils/money'
+import { deadlineText, toDateInput } from '@/utils/deadline'
 import { ESTIMATE_TYPES } from '@/utils/constants'
 import FileAttachments from '@/components/FileAttachments.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
@@ -56,10 +57,20 @@ const form = ref({
   thang_nam: '',
   ten_phong_trao: '',
   thoi_han_thanh_toan: '',
+  thoi_han_so_ngay: 30,
+})
+
+const deadlineMode = computed({
+  get: () => (form.value.thoi_han_so_ngay === null ? 'date' : 'days'),
+  set: (v) => { form.value.thoi_han_so_ngay = v === 'days' ? 30 : null },
+})
+const deadlineValid = computed(() => {
+  const n = form.value.thoi_han_so_ngay
+  return n === null ? !!form.value.thoi_han_thanh_toan : Number.isInteger(n) && n >= 1 && n <= 365
 })
 
 const estimates = ref([
-  { noi_dung: '', don_gia: 0, so_luong: 1, don_vi_tinh: 'Cái', ghi_chu: '' },
+  { noi_dung: '', don_gia: 0, so_luong: 1, don_vi_tinh: 'Người', ghi_chu: '' },
 ])
 
 const signList = ref([
@@ -74,10 +85,10 @@ const signListTotal = computed(() =>
   signList.value.reduce((s, r) => s + (r.so_tien || 0) * (r.so_ngay || 1), 0)
 )
 
-const formValid = computed(() => !!nguoiDeNghi.value && !!form.value.ly_do && !!form.value.don_vi_id && !!form.value.loai_du_tru && !!form.value.thoi_han_thanh_toan)
+const formValid = computed(() => !!nguoiDeNghi.value && !!form.value.ly_do && !!form.value.don_vi_id && !!form.value.loai_du_tru && deadlineValid.value && estimateTotal.value > 0)
 
 function addEstimateRow() {
-  estimates.value.push({ noi_dung: '', don_gia: 0, so_luong: 1, don_vi_tinh: 'Cái', ghi_chu: '' })
+  estimates.value.push({ noi_dung: '', don_gia: 0, so_luong: 1, don_vi_tinh: 'Người', ghi_chu: '' })
 }
 
 function removeEstimateRow(i) {
@@ -129,12 +140,13 @@ onMounted(async () => {
         loai_du_tru: req.loai_du_tru || 'HSTU-01',
         thang_nam: req.thang_nam || '',
         ten_phong_trao: req.ten_phong_trao || '',
-        thoi_han_thanh_toan: req.thoi_han_thanh_toan || '',
+        thoi_han_thanh_toan: toDateInput(req.thoi_han_thanh_toan),
+        thoi_han_so_ngay: req.thoi_han_so_ngay ?? (req.thoi_han_thanh_toan ? null : 30),
       }
       const est = await requestsApi.getEstimates(route.params.id)
       if (est && est.length) estimates.value = est.map(e => ({
         noi_dung: e.noi_dung || '', don_gia: Number(e.don_gia) || 0,
-        so_luong: e.so_luong || 1, don_vi_tinh: e.don_vi_tinh || 'Cái', ghi_chu: e.ghi_chu || '',
+        so_luong: e.so_luong || 1, don_vi_tinh: e.don_vi_tinh || 'Người', ghi_chu: e.ghi_chu || '',
       }))
       const sl = await requestsApi.getSignList(route.params.id)
       if (sl && sl.length) signList.value = sl.map(s => ({
@@ -151,13 +163,15 @@ async function saveRequest(submit = false) {
   if (!form.value.ly_do) { showMsg('Vui lòng nhập lý do tạm ứng', 'warning'); return }
   if (!form.value.don_vi_id) { showMsg('Vui lòng chọn đơn vị', 'warning'); return }
   if (!form.value.loai_du_tru) { showMsg('Vui lòng chọn loại dự trù', 'warning'); return }
-  if (!form.value.thoi_han_thanh_toan) { showMsg('Vui lòng nhập thời hạn thanh toán', 'warning'); return }
+  if (!deadlineValid.value) { showMsg('Vui lòng nhập thời hạn thanh toán (1–365 ngày hoặc một ngày cụ thể)', 'warning'); return }
+  if (estimates.value.some(e => !e.noi_dung && e.don_gia > 0)) { showMsg('Dòng dự trù có số tiền nhưng chưa ghi nội dung', 'warning'); return }
+  if (submit && !(estimateTotal.value > 0)) { showMsg('Vui lòng lập dự trù kinh phí trước khi nộp', 'warning'); return }
 
   saving.value = true
   try {
     const payload = {
       ...form.value,
-      so_tien_de_nghi: estimateTotal.value || signListTotal.value,
+      so_tien_de_nghi: estimateTotal.value,
     }
 
     let reqId
@@ -174,12 +188,12 @@ async function saveRequest(submit = false) {
     const estItems = estimates.value
       .filter(e => e.noi_dung)
       .map((e, i) => ({ stt: i + 1, ...e }))
-    if (estItems.length) await requestsApi.saveEstimates(reqId, estItems)
+    await requestsApi.saveEstimates(reqId, estItems)
 
     const slItems = signList.value
       .filter(s => s.ho_ten)
       .map((s, i) => ({ stt: i + 1, ...s }))
-    if (slItems.length) await requestsApi.saveSignList(reqId, slItems)
+    await requestsApi.saveSignList(reqId, slItems)
 
     // Bo tung file khoi hang cho khi tai xong, de bam lai khong tai trung
     while (pendingFiles.value.length) {
@@ -280,7 +294,9 @@ async function saveRequest(submit = false) {
                   <v-text-field v-model="form.ten_phong_trao" label="Tên phong trào" />
                 </v-col>
                 <v-col cols="12" md="4">
-                  <v-text-field v-model="form.thoi_han_thanh_toan" label="Thời hạn thanh toán *" type="date" :rules="[v => !!v || 'Bắt buộc']" />
+                  <v-select v-model="deadlineMode" :items="[{ value: 'days', title: 'Số ngày kể từ ngày tạm ứng' }, { value: 'date', title: 'Ngày cụ thể' }]" label="Thời hạn thanh toán *" />
+                  <v-text-field v-if="deadlineMode === 'days'" v-model.number="form.thoi_han_so_ngay" label="Số ngày *" type="number" min="1" max="365" />
+                  <v-text-field v-else v-model="form.thoi_han_thanh_toan" label="Ngày thanh toán *" type="date" />
                 </v-col>
               </v-row>
             </v-card-text>
@@ -390,7 +406,7 @@ async function saveRequest(submit = false) {
                   <tr><td class="font-weight-medium">Loại dự trù</td><td>{{ ESTIMATE_TYPES.find(e => e.value === form.loai_du_tru)?.title || form.loai_du_tru }}</td></tr>
                   <tr v-if="form.thang_nam"><td class="font-weight-medium">Tháng/năm</td><td>{{ form.thang_nam }}</td></tr>
                   <tr v-if="form.ten_phong_trao"><td class="font-weight-medium">Tên phong trào</td><td>{{ form.ten_phong_trao }}</td></tr>
-                  <tr v-if="form.thoi_han_thanh_toan"><td class="font-weight-medium">Thời hạn</td><td>{{ form.thoi_han_thanh_toan }}</td></tr>
+                  <tr v-if="deadlineValid"><td class="font-weight-medium">Thời hạn thanh toán</td><td>{{ deadlineText(form) }}</td></tr>
                 </tbody>
               </v-table>
 
@@ -407,6 +423,8 @@ async function saveRequest(submit = false) {
                 </tbody>
               </v-table>
               <div class="text-right font-weight-bold mb-4">Tổng dự trù: {{ formatCurrencyFull(estimateTotal) }}</div>
+
+              <v-alert v-if="!(estimateTotal > 0)" type="error" variant="tonal" density="compact" class="mb-4">Chưa có dự trù kinh phí. Số tiền tạm ứng lấy từ tổng dự trù, nên cần lập dự trù trước khi nộp.</v-alert>
 
               <h3 class="text-subtitle-1 font-weight-bold mb-2">Danh sách ký nhận</h3>
               <v-table density="compact" class="mb-1">

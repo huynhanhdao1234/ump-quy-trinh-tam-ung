@@ -5,7 +5,7 @@ const db = require('../db');
 const { authenticate } = require('../middleware/auth');
 
 const MAX_MB = 10;
-const LOAI_GIAY_TO = ['ke_hoach', 'du_tru', 'ky_nhan', 'hop_dong', 'ho_so_goc', 'khac'];
+const LOAI_GIAY_TO = ['ke_hoach', 'du_tru', 'ky_nhan', 'hop_dong', 'phieu_chi', 'ho_so_goc', 'khac'];
 // Kieu file suy tu duoi file, khong tin kieu do trinh duyet gui len
 const KIEU_FILE = {
   '.pdf': 'application/pdf',
@@ -30,12 +30,12 @@ function duocXem(user, hoSo) {
   return user.vai_tro !== 'nguoi_de_nghi' || hoSo.nguoi_de_nghi_id === user.id;
 }
 
-// Nguoi de nghi: khi Nhap / Can bo sung. Chuyen vien, ke toan: bo sung ban scan sau khi nop.
+// Nguoi de nghi: khi Nhap / Can bo sung. Chuyen vien, ke toan, thu quy: bo sung ban scan sau khi nop.
 function duocSuaFile(user, hoSo) {
   if (user.vai_tro === 'nguoi_de_nghi') {
     return hoSo.nguoi_de_nghi_id === user.id && ['nhap', 'can_bo_sung'].includes(hoSo.trang_thai);
   }
-  return ['chuyen_vien', 'ke_toan'].includes(user.vai_tro) && hoSo.trang_thai !== 'nhap';
+  return ['chuyen_vien', 'ke_toan', 'thu_quy'].includes(user.vai_tro) && hoSo.trang_thai !== 'nhap';
 }
 
 async function layHoSo(idOrCode) {

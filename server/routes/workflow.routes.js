@@ -45,6 +45,11 @@ async function chiTienMat(hoSoId, user, { ghiChu, soPhieuChi, ngayChi }) {
        WHERE hs.id = $1`,
       [hoSoId, user.id, so, ngayChi]
     );
+    await client.query(
+      `UPDATE ho_so_tam_ung SET thoi_han_thanh_toan = $2::date + thoi_han_so_ngay
+       WHERE id = $1 AND thoi_han_so_ngay IS NOT NULL`,
+      [hoSoId, ngayChi]
+    );
     await client.query('COMMIT');
     return rows[0].result;
   } catch (err) {
@@ -58,6 +63,32 @@ async function chiTienMat(hoSoId, user, { ghiChu, soPhieuChi, ngayChi }) {
   }
 }
 
+// Buoc 1: bat buoc co du tru kinh phi, so tien de nghi = tong du tru
+async function nopHoSo(hoSoId, user, ghiChu) {
+  const client = await db.getClient();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      "SELECT chuyen_trang_thai($1, 'nop_ho_so', $2, $3, NULL) AS result",
+      [hoSoId, user.id, ghiChu || null]
+    );
+    const { rowCount } = await client.query(
+      `UPDATE ho_so_tam_ung hs SET so_tien_de_nghi = dt.tong
+       FROM (SELECT SUM(thanh_tien) AS tong FROM du_tru_item WHERE ho_so_id = $1) dt
+       WHERE hs.id = $1 AND dt.tong > 0`,
+      [hoSoId]
+    );
+    if (rowCount === 0) throw loi(400, 'Vui lòng lập dự trù kinh phí trước khi nộp hồ sơ');
+    await client.query('COMMIT');
+    return rows[0].result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 router.post('/transition', async (req, res, next) => {
   try {
     const { hoSoId, hanhDong, ghiChu, soTienDuyet, soPhieuChi, ngayChi } = req.body;
@@ -65,6 +96,9 @@ router.post('/transition', async (req, res, next) => {
     const resolved = await db.resolveRequestId(hoSoId);
     if (!resolved) return res.status(404).json({ error: 'Hồ sơ không tồn tại' });
 
+    if (hanhDong === 'nop_ho_so') {
+      return res.json(await nopHoSo(resolved.id, req.user, ghiChu));
+    }
     if (hanhDong === 'da_chi') {
       return res.json(await chiTienMat(resolved.id, req.user, { ghiChu, soPhieuChi, ngayChi }));
     }

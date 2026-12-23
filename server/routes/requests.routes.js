@@ -75,14 +75,14 @@ router.post('/', requireRole('nguoi_de_nghi'), async (req, res, next) => {
   try {
     const {
       don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
-      thang_nam, ten_phong_trao, thoi_han_thanh_toan,
+      thang_nam, ten_phong_trao, thoi_han_thanh_toan, thoi_han_so_ngay,
     } = req.body;
 
     const { rows } = await db.query(
       `INSERT INTO ho_so_tam_ung (
          ma_ho_so, nguoi_de_nghi_id, don_vi_id, ly_do, so_tien_de_nghi,
-         trang_thai, loai_du_tru, thang_nam, ten_phong_trao, thoi_han_thanh_toan
-       ) VALUES (get_next_code('TU'),$1,$2,$3,$4,'nhap',$5,$6,$7,$8)
+         trang_thai, loai_du_tru, thang_nam, ten_phong_trao, thoi_han_thanh_toan, thoi_han_so_ngay
+       ) VALUES (get_next_code('TU'),$1,$2,$3,$4,'nhap',$5,$6,$7,$8,$9)
        RETURNING *`,
       [
         req.user.id,
@@ -92,7 +92,8 @@ router.post('/', requireRole('nguoi_de_nghi'), async (req, res, next) => {
         loai_du_tru || 'HSTU-01',
         thang_nam || null,
         ten_phong_trao || null,
-        thoi_han_thanh_toan || null,
+        thoi_han_so_ngay ? null : thoi_han_thanh_toan || null,
+        thoi_han_so_ngay || null,
       ]
     );
     res.status(201).json(rows[0]);
@@ -109,7 +110,7 @@ router.put('/:id', async (req, res, next) => {
 
     const {
       don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
-      thang_nam, ten_phong_trao, thoi_han_thanh_toan,
+      thang_nam, ten_phong_trao, thoi_han_thanh_toan, thoi_han_so_ngay,
     } = req.body;
 
     await client.query('BEGIN');
@@ -122,11 +123,13 @@ router.put('/:id', async (req, res, next) => {
          loai_du_tru = COALESCE($4, loai_du_tru),
          thang_nam = $5,
          ten_phong_trao = $6,
-         thoi_han_thanh_toan = $7
-       WHERE id = $8`,
+         thoi_han_thanh_toan = $7,
+         thoi_han_so_ngay = $8
+       WHERE id = $9`,
       [
         don_vi_id, ly_do, so_tien_de_nghi, loai_du_tru,
-        thang_nam || null, ten_phong_trao || null, thoi_han_thanh_toan || null,
+        thang_nam || null, ten_phong_trao || null,
+        thoi_han_so_ngay ? null : thoi_han_thanh_toan || null, thoi_han_so_ngay || null,
         resolved.id,
       ]
     );

@@ -48,7 +48,7 @@ router.put('/:id/estimates', async (req, res, next) => {
           item.noi_dung || item.content || '',
           item.don_gia || item.price || 0,
           item.so_luong || item.quantity || 1,
-          item.don_vi_tinh || item.unit || 'Cái',
+          item.don_vi_tinh || item.unit || 'Người',
           item.ghi_chu || item.note || ''
         );
         idx += 7;

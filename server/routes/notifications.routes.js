@@ -19,9 +19,9 @@ router.get('/mine', async (req, res, next) => {
   try {
     const { rows } = await db.query(
       `SELECT * FROM thong_bao
-       WHERE gui_den_id = $1 OR gui_den_vai_tro = $2
+       WHERE gui_den_id = $1 OR gui_den_vai_tro = ANY($2::vai_tro_type[])
        ORDER BY created_at DESC`,
-      [req.user.id, req.user.vai_tro]
+      [req.user.id, req.user.cac_vai]
     );
     res.json(rows);
   } catch (err) {
@@ -33,8 +33,8 @@ router.get('/unread-count', async (req, res, next) => {
   try {
     const { rows } = await db.query(
       `SELECT COUNT(*)::int AS count FROM thong_bao
-       WHERE da_doc = false AND (gui_den_id = $1 OR gui_den_vai_tro = $2)`,
-      [req.user.id, req.user.vai_tro]
+       WHERE da_doc = false AND (gui_den_id = $1 OR gui_den_vai_tro = ANY($2::vai_tro_type[]))`,
+      [req.user.id, req.user.cac_vai]
     );
     res.json({ count: rows[0].count });
   } catch (err) {
@@ -68,8 +68,8 @@ router.put('/read-all', async (req, res, next) => {
   try {
     await db.query(
       `UPDATE thong_bao SET da_doc = true
-       WHERE da_doc = false AND (gui_den_id = $1 OR gui_den_vai_tro = $2)`,
-      [req.user.id, req.user.vai_tro]
+       WHERE da_doc = false AND (gui_den_id = $1 OR gui_den_vai_tro = ANY($2::vai_tro_type[]))`,
+      [req.user.id, req.user.cac_vai]
     );
     res.json({ success: true });
   } catch (err) {

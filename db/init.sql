@@ -78,13 +78,15 @@ CREATE TABLE profiles (
   email TEXT UNIQUE,
   password_hash TEXT,
   vai_tro vai_tro_type NOT NULL DEFAULT 'nguoi_de_nghi',
+  vai_tro_phu vai_tro_type,
   don_vi_id UUID REFERENCES don_vi(id),
   chuc_vu TEXT,
   don_vi_ten TEXT,
   active BOOLEAN DEFAULT true,
   avatar_url TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  CONSTRAINT profiles_kiem_nhiem_chk CHECK (vai_tro_phu IS NULL OR (vai_tro, vai_tro_phu) IN (('chuyen_vien', 'thu_quy'), ('thu_quy', 'chuyen_vien')))
 );
 
 COMMENT ON TABLE profiles IS 'Thong tin nguoi dung voi xac thuc local (bcrypt password hash)';
@@ -105,6 +107,7 @@ CREATE TABLE ho_so_tam_ung (
   thang_nam TEXT,
   ten_phong_trao TEXT,
   thoi_han_thanh_toan DATE,
+  thoi_han_so_ngay INTEGER CHECK (thoi_han_so_ngay BETWEEN 1 AND 365),
   ly_do_bo_sung TEXT,
   ly_do_tu_choi TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
@@ -427,6 +430,7 @@ AS $$
 DECLARE
   v_ho_so ho_so_tam_ung%ROWTYPE;
   v_vai_tro vai_tro_type;
+  v_vai_tro_phu vai_tro_type;
   v_ten_nguoi TEXT;
   v_new_status trang_thai_type;
   v_buoc INTEGER;
@@ -439,7 +443,7 @@ BEGIN
     RAISE EXCEPTION 'Hồ sơ không tồn tại';
   END IF;
 
-  SELECT vai_tro, ho_ten INTO v_vai_tro, v_ten_nguoi FROM profiles WHERE id = p_nguoi_xu_ly_id;
+  SELECT vai_tro, vai_tro_phu, ho_ten INTO v_vai_tro, v_vai_tro_phu, v_ten_nguoi FROM profiles WHERE id = p_nguoi_xu_ly_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Người dùng không tồn tại';
   END IF;
@@ -462,7 +466,7 @@ BEGIN
       IF v_ho_so.trang_thai != 'cho_tiep_nhan' THEN
         RAISE EXCEPTION 'Hồ sơ không ở trạng thái chờ tiếp nhận';
       END IF;
-      IF v_vai_tro != 'chuyen_vien' THEN
+      IF v_vai_tro != 'chuyen_vien' AND v_vai_tro_phu IS DISTINCT FROM 'chuyen_vien' THEN
         RAISE EXCEPTION 'Chỉ Chuyên viên VPCĐ mới có thể tiếp nhận';
       END IF;
       v_new_status := 'cho_kiem_tra';
@@ -536,7 +540,7 @@ BEGIN
       IF v_ho_so.trang_thai != 'da_duyet' THEN
         RAISE EXCEPTION 'Hồ sơ chưa được duyệt';
       END IF;
-      IF v_vai_tro NOT IN ('thu_quy', 'ke_toan') THEN
+      IF v_vai_tro NOT IN ('thu_quy', 'ke_toan') AND v_vai_tro_phu IS DISTINCT FROM 'thu_quy' THEN
         RAISE EXCEPTION 'Chỉ Thủ quỹ hoặc Kế toán mới có thể xác nhận chi';
       END IF;
       v_new_status := 'da_chi';
@@ -548,7 +552,7 @@ BEGIN
       IF v_ho_so.trang_thai != 'da_chi' THEN
         RAISE EXCEPTION 'Hồ sơ chưa chi tiền';
       END IF;
-      IF v_vai_tro NOT IN ('ke_toan', 'chuyen_vien') THEN
+      IF v_vai_tro NOT IN ('ke_toan', 'chuyen_vien') AND v_vai_tro_phu IS DISTINCT FROM 'chuyen_vien' THEN
         RAISE EXCEPTION 'Chỉ Kế toán hoặc Chuyên viên mới có thể hoàn tất';
       END IF;
       v_new_status := 'hoan_tat';

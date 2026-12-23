@@ -4,7 +4,7 @@ const db = require('../db');
 const { authenticate, signToken } = require('../middleware/auth');
 
 const PROFILE_SELECT = `
-  p.id, p.ho_ten, p.email, p.vai_tro, p.don_vi_id, p.chuc_vu,
+  p.id, p.ho_ten, p.email, p.vai_tro, p.vai_tro_phu, p.don_vi_id, p.chuc_vu,
   p.don_vi_ten, p.active, p.avatar_url, p.created_at, p.updated_at,
   json_build_object('id', d.id, 'ma_don_vi', d.ma_don_vi, 'ten_don_vi', d.ten_don_vi) AS don_vi
 `;

@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getRequestById, getEstimates, getHistory, getPayment, getSignList, getFiles } from '@/api/requests'
 import { transition } from '@/api/workflow'
 import { formatCurrency, formatCurrencyFull } from '@/utils/money'
+import { deadlineText, formatDay } from '@/utils/deadline'
 import { STATUS_LABELS } from '@/utils/constants'
 import RequestStatusChip from '@/components/RequestStatusChip.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
@@ -105,6 +106,15 @@ function formatDate(dt) {
         <v-spacer />
         <RequestStatusChip :status="request.trang_thai" />
         <v-btn
+          class="ml-3"
+          variant="outlined"
+          color="primary"
+          prepend-icon="mdi-printer"
+          :to="`/requests/${request.ma_ho_so || request.id}/print`"
+        >
+          In biểu mẫu
+        </v-btn>
+        <v-btn
           v-if="auth.canEdit(request)"
           class="ml-3"
           variant="outlined"
@@ -165,9 +175,9 @@ function formatDate(dt) {
                         <td class="text-medium-emphasis">Tháng/Năm</td>
                         <td>{{ request.thang_nam }}</td>
                       </tr>
-                      <tr v-if="request.thoi_han_thanh_toan">
+                      <tr v-if="deadlineText(request)">
                         <td class="text-medium-emphasis">Thời hạn thanh toán</td>
-                        <td>{{ request.thoi_han_thanh_toan }}</td>
+                        <td>{{ deadlineText(request) }}<template v-if="request.thoi_han_so_ngay && request.thoi_han_thanh_toan"> (đến {{ formatDay(request.thoi_han_thanh_toan) }})</template></td>
                       </tr>
                       <tr>
                         <td class="text-medium-emphasis">Ngày tạo</td>

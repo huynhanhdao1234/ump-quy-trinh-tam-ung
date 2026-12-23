@@ -48,6 +48,9 @@ async function loadUsers() {
   try { users.value = await usersApi.getUsers() } finally { usersLoading.value = false }
 }
 
+// Chi Chuyen vien va Thu quy duoc kiem nhiem lan nhau
+const EXTRA_ROLE = { chuyen_vien: 'thu_quy', thu_quy: 'chuyen_vien' }
+
 function editUser(user) {
   editingUser.value = { ...user }
   userDialog.value = true
@@ -55,7 +58,10 @@ function editUser(user) {
 
 async function saveUser() {
   try {
-    await usersApi.saveUser(editingUser.value.id, editingUser.value)
+    await usersApi.saveUser(editingUser.value.id, {
+      ...editingUser.value,
+      vai_tro_phu: editingUser.value.vai_tro_phu ? EXTRA_ROLE[editingUser.value.vai_tro] || null : null,
+    })
     showMsg('Đã cập nhật người dùng')
     userDialog.value = false
     await loadUsers()
@@ -157,7 +163,7 @@ onMounted(() => {
           class="admin-table"
         >
           <template #item.vai_tro="{ item }">
-            <span class="role-badge" :style="ROLE_STYLES[item.vai_tro] || {}">{{ ROLE_LABELS[item.vai_tro] || item.vai_tro }}</span>
+            <span class="role-badge" :style="ROLE_STYLES[item.vai_tro] || {}">{{ ROLE_LABELS[item.vai_tro] || item.vai_tro }}{{ item.vai_tro_phu ? ` kiêm ${ROLE_LABELS[item.vai_tro_phu]}` : '' }}</span>
           </template>
           <template #item.active="{ item }">
             <v-chip :color="item.active ? 'success' : 'grey'" size="small" :style="item.active ? { background: '#D1FAE5' } : {}">{{ item.active ? 'Hoạt động' : 'Đã khóa' }}</v-chip>
@@ -220,6 +226,13 @@ onMounted(() => {
           <v-text-field v-model="editingUser.ho_ten" label="Họ tên" />
           <v-text-field v-model="editingUser.email" label="Email" disabled />
           <v-select v-model="editingUser.vai_tro" :items="roleOptions" label="Vai trò" />
+          <v-switch
+            v-if="EXTRA_ROLE[editingUser.vai_tro]"
+            :model-value="!!editingUser.vai_tro_phu"
+            :label="`Kiêm ${ROLE_LABELS[EXTRA_ROLE[editingUser.vai_tro]]}`"
+            color="primary"
+            @update:model-value="editingUser.vai_tro_phu = $event ? EXTRA_ROLE[editingUser.vai_tro] : null"
+          />
           <v-text-field v-model="editingUser.chuc_vu" label="Chức vụ" />
           <v-switch v-model="editingUser.active" label="Hoạt động" color="success" />
         </v-card-text>

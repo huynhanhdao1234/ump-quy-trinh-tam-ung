@@ -39,6 +39,12 @@ const routes = [
     props: true,
   },
   {
+    path: '/requests/:id/print',
+    name: 'request-print',
+    component: () => import('@/views/RequestPrintView.vue'),
+    meta: { bare: true },
+  },
+  {
     path: '/reports',
     name: 'reports',
     component: () => import('@/views/ReportsView.vue'),

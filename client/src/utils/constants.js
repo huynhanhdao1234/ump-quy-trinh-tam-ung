@@ -60,6 +60,7 @@ export const DOCUMENT_TYPES = [
   { value: 'du_tru', title: 'Dự trù kinh phí đã ký' },
   { value: 'ky_nhan', title: 'Danh sách ký nhận đã ký' },
   { value: 'hop_dong', title: 'Hợp đồng' },
+  { value: 'phieu_chi', title: 'Phiếu chi đã ký' },
   { value: 'ho_so_goc', title: 'Bản scan hồ sơ gốc' },
   { value: 'khac', title: 'Giấy tờ khác' },
 ]

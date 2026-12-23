@@ -20,6 +20,7 @@ COPY db/migrate-positions.sql ./migrate-positions.sql
 COPY db/migrate-so-thanh-chu.sql ./migrate-so-thanh-chu.sql
 COPY db/migrate-file-dinh-kem.sql ./migrate-file-dinh-kem.sql
 COPY db/migrate-so-phieu-chi.sql ./migrate-so-phieu-chi.sql
+COPY db/migrate-kiem-nhiem-thoi-han.sql ./migrate-kiem-nhiem-thoi-han.sql
 
 ENV NODE_ENV=production
 EXPOSE ${PORT:-3000}

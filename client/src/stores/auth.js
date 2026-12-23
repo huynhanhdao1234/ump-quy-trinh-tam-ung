@@ -10,13 +10,15 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => !!user.value)
   const vaiTro = computed(() => user.value?.vai_tro)
 
+  const hasRole = (r) => vaiTro.value === r || user.value?.vai_tro_phu === r
+
   const isChutich = computed(() => vaiTro.value === 'chu_tich')
   const isKetoan = computed(() => vaiTro.value === 'ke_toan')
-  const isChuyenvien = computed(() => vaiTro.value === 'chuyen_vien')
-  const isThuquy = computed(() => vaiTro.value === 'thu_quy')
+  const isChuyenvien = computed(() => hasRole('chuyen_vien'))
+  const isThuquy = computed(() => hasRole('thu_quy'))
   const isNguoiDenghi = computed(() => vaiTro.value === 'nguoi_de_nghi')
 
-  const roleLabel = computed(() => ROLE_LABELS[vaiTro.value] || vaiTro.value)
+  const roleLabel = computed(() => [vaiTro.value, user.value?.vai_tro_phu].filter(Boolean).map((r) => ROLE_LABELS[r] || r).join(' kiêm '))
 
   function canReceive(req) {
     return isChuyenvien.value && req.trang_thai === 'cho_tiep_nhan'
@@ -41,7 +43,7 @@ export const useAuthStore = defineStore('auth', () => {
     )
   }
   function canAttach(req) {
-    return canEdit(req) || ((isChuyenvien.value || isKetoan.value) && req.trang_thai !== 'nhap')
+    return canEdit(req) || ((isChuyenvien.value || isKetoan.value || isThuquy.value) && req.trang_thai !== 'nhap')
   }
   function canRequestRevision(req) {
     return (
@@ -55,7 +57,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   function getActionableStatuses() {
     if (!user.value) return []
-    switch (vaiTro.value) {
+    return [vaiTro.value, user.value.vai_tro_phu].flatMap(statusesForRole)
+  }
+  function statusesForRole(role) {
+    switch (role) {
       case 'chu_tich': return ['cho_duyet']
       case 'ke_toan': return ['cho_kiem_tra', 'da_duyet', 'da_chi']
       case 'chuyen_vien': return ['cho_tiep_nhan', 'da_chi']
